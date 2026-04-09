@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form Helper</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>Form Helper</h1>
+  </header>
+
+  <div id="banner" hidden></div>
+
+  <nav id="progress" aria-label="Wizard steps"></nav>
+
+  <main>
+    <h2 id="step-title"></h2>
+    <section id="instructions" class="instructions-panel" aria-label="Step instructions"></section>
+    <form id="step-form" novalidate></form>
+  </main>
+
+  <footer class="nav-footer">
+    <button id="btn-prev" type="button">← Back</button>
+    <span id="step-counter" aria-live="polite"></span>
+    <button id="btn-next" type="button">Next →</button>
+  </footer>
+
+  <!-- Dependencies (no build step) -->
+  <script src="https://unpkg.com/pizzip@3.2.0/dist/pizzip.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docxtemplater@latest/build/docxtemplater.js"></script>
+
+  <!-- App -->
+  <script src="wizard-config.js"></script>
+  <script src="main.js"></script>
+
+</body>
+</html>

@@ -9,6 +9,13 @@
   let currentStep = 0;
   const formData = {};   // accumulated values keyed by field id
 
+  // ── Autosave state ────────────────────────────────────────────────────────
+  const storageKeyPrefix = 'formHelper_' + (window.FORM_ID || 'default');
+  const storageKeyData   = storageKeyPrefix + '_data';
+  const storageKeyStep   = storageKeyPrefix + '_step';
+  let autosaveEnabled = false;
+  let autosaveTimer   = null;
+
   // ── DOM refs ───────────────────────────────────────────────────────────────
   const progressEl  = document.getElementById('progress');
   const titleEl     = document.getElementById('step-title');
@@ -18,6 +25,13 @@
   const nextBtn     = document.getElementById('btn-next');
   const counterEl   = document.getElementById('step-counter');
   const bannerEl    = document.getElementById('banner');
+
+  // Autosave DOM refs
+  const autosaveToggle = document.getElementById('autosave-toggle');
+  const autosaveLabel  = document.getElementById('autosave-label');
+  const modalOverlay   = document.getElementById('autosave-modal');
+  const modalCancel    = document.getElementById('modal-cancel');
+  const modalConfirm   = document.getElementById('modal-confirm');
 
   // ── Render ─────────────────────────────────────────────────────────────────
   function render() {
@@ -172,6 +186,7 @@
     collectSilently();
     currentStep--;
     render();
+    saveToStorage();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
@@ -181,6 +196,7 @@
     if (currentStep < WIZARD_STEPS.length - 1) {
       currentStep++;
       render();
+      saveToStorage();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       await generateDocument();
@@ -265,11 +281,122 @@
       .replace(/>/g, '&gt;');
   }
 
+  // ── Autosave ───────────────────────────────────────────────────────────────
+
+  function setAutosaveUI(enabled) {
+    autosaveEnabled = enabled;
+    autosaveLabel.textContent = enabled ? 'On' : 'Off';
+    autosaveToggle.classList.toggle('active', enabled);
+  }
+
+  function showModal() {
+    modalOverlay.hidden = false;
+    modalConfirm.focus();
+  }
+
+  function hideModal() {
+    modalOverlay.hidden = true;
+  }
+
+  function saveToStorage() {
+    if (!autosaveEnabled) return;
+    try {
+      // Collect current step's fields into formData before saving
+      var step = WIZARD_STEPS[currentStep];
+      step.fields.forEach(function (field) {
+        var el = document.getElementById('field-' + field.id);
+        if (el) formData[field.id] = el.value;
+      });
+      localStorage.setItem(storageKeyData, JSON.stringify(formData));
+      localStorage.setItem(storageKeyStep, String(currentStep));
+    } catch (e) {
+      // Storage full or unavailable – fail silently
+    }
+  }
+
+  function loadFromStorage() {
+    try {
+      var raw = localStorage.getItem(storageKeyData);
+      if (raw) {
+        var saved = JSON.parse(raw);
+        Object.keys(saved).forEach(function (key) {
+          formData[key] = saved[key];
+        });
+      }
+      var savedStep = localStorage.getItem(storageKeyStep);
+      if (savedStep !== null) {
+        var idx = parseInt(savedStep, 10);
+        if (idx >= 0 && idx < WIZARD_STEPS.length) {
+          currentStep = idx;
+        }
+      }
+    } catch (e) {
+      // Corrupt data – ignore
+    }
+  }
+
+  function clearSavedData() {
+    try {
+      localStorage.removeItem(storageKeyData);
+      localStorage.removeItem(storageKeyStep);
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  function scheduleSave() {
+    if (!autosaveEnabled) return;
+    clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(saveToStorage, 500);
+  }
+
+  // Listen for input events on the form to trigger autosave
+  formEl.addEventListener('input', scheduleSave);
+  formEl.addEventListener('change', scheduleSave);
+
+  // Toggle button
+  autosaveToggle.addEventListener('click', function () {
+    if (autosaveEnabled) {
+      // Turn off – no modal needed
+      setAutosaveUI(false);
+      clearSavedData();
+    } else {
+      // Show disclaimer modal before enabling
+      showModal();
+    }
+  });
+
+  // Modal actions
+  modalConfirm.addEventListener('click', function () {
+    hideModal();
+    setAutosaveUI(true);
+    saveToStorage();
+  });
+
+  modalCancel.addEventListener('click', function () {
+    hideModal();
+  });
+
+  // Close modal on overlay click
+  modalOverlay.addEventListener('click', function (e) {
+    if (e.target === modalOverlay) hideModal();
+  });
+
+  // Close modal on Escape key
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modalOverlay.hidden) hideModal();
+  });
+
   // ── Init ───────────────────────────────────────────────────────────────────
   if (!window.WIZARD_STEPS || WIZARD_STEPS.length === 0) {
     document.body.innerHTML =
       '<p style="padding:2rem;color:red">Error: WIZARD_STEPS is empty. Check wizard-config.js.</p>';
     return;
+  }
+
+  // Restore autosave data if it exists (user must re-enable autosave each session)
+  if (localStorage.getItem(storageKeyData)) {
+    loadFromStorage();
   }
 
   render();

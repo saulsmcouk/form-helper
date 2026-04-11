@@ -10,7 +10,30 @@
 
   <header>
     <h1>Form Helper</h1>
+    <button id="autosave-toggle" type="button" aria-label="Toggle autosave">
+      <span class="autosave-dot"></span>
+      Autosave: <span id="autosave-label">Off</span>
+    </button>
   </header>
+
+  <!-- Autosave disclaimer modal -->
+  <div id="autosave-modal" class="modal-overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h3 id="modal-title">Enable Autosave?</h3>
+      <p>When autosave is enabled, your form progress is saved automatically to your browser's local storage.</p>
+      <p><strong>Please note:</strong></p>
+      <ul>
+        <li>Data is stored <strong>locally on your computer only</strong></li>
+        <li>Data is <strong>not encrypted</strong></li>
+        <li>Anyone with access to this browser may be able to view saved data</li>
+        <li>Clearing browser data will remove saved progress</li>
+      </ul>
+      <div class="modal-actions">
+        <button id="modal-cancel" type="button">Cancel</button>
+        <button id="modal-confirm" type="button">Enable Autosave</button>
+      </div>
+    </div>
+  </div>
 
   <div id="banner" hidden></div>
 

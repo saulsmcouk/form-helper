@@ -32,13 +32,146 @@ header {
   background: white;
   border-bottom: 1px solid var(--border);
   padding: 1rem 1.5rem;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
 }
 
 header h1 {
   font-size: 1.2rem;
   font-weight: 600;
   letter-spacing: -0.01em;
+}
+
+/* ── Autosave toggle ───────────────────────────────── */
+#autosave-toggle {
+  position: absolute;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: none;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  font-family: inherit;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+
+#autosave-toggle:hover {
+  border-color: var(--primary);
+  color: var(--text);
+}
+
+#autosave-toggle.active {
+  border-color: var(--done);
+  color: var(--done);
+}
+
+.autosave-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+
+#autosave-toggle.active .autosave-dot {
+  background: var(--done);
+}
+
+/* ── Modal ──────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.modal {
+  background: white;
+  border-radius: calc(var(--radius) * 1.5);
+  padding: 1.75rem;
+  max-width: 440px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  animation: modal-in 0.2s ease-out;
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: scale(0.95) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+  color: var(--text);
+}
+
+.modal p {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+}
+
+.modal ul {
+  margin: 0.25rem 0 1.25rem 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.modal-actions button {
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+#modal-cancel {
+  background: white;
+  border: 1.5px solid var(--border);
+  color: var(--text);
+}
+
+#modal-cancel:hover {
+  background: #f3f4f6;
+}
+
+#modal-confirm {
+  background: var(--primary);
+  color: white;
+  border: 1.5px solid var(--primary);
+}
+
+#modal-confirm:hover {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
 }
 
 /* ── Banner ──────────────────────────────────────────── */
@@ -281,4 +414,5 @@ select {
   .step-connector    { width: 1.5rem; }
   #step-title        { font-size: 1.3rem; }
   .nav-footer button { padding: 0.625rem 1rem; }
+  #autosave-toggle   { font-size: 0.7rem; padding: 0.25rem 0.5rem; right: 0.75rem; }
 }

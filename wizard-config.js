@@ -21,6 +21,11 @@
 //
 // ─────────────────────────────────────────────────────────────────────────────
 
+// FORM_ID – unique identifier for this form type.
+// Different form types (e.g. 'candidate', 'agent_single', 'agent_batch')
+// store autosave data separately so they do not interfere with each other.
+const FORM_ID = 'default';
+
 const WIZARD_STEPS = [
   {
     id: 'step_example_1',
